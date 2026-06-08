@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-dim: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --header-from: #0f172a;
+      --header-to: #1e3a5f;
+      --low: #059669;
+      --low-bg: #ecfdf5;
+      --low-border: #a7f3d0;
+      --medium: #d97706;
+      --medium-bg: #fffbeb;
+      --medium-border: #fde68a;
+      --high: #dc2626;
+      --high-bg: #fef2f2;
+      --high-border: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 400px;
+      min-height: 200px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, var(--header-from) 0%, var(--header-to) 100%);
+      color: #fff;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .logo-tagline {
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.02em;
+    }
+
+    .settings-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.9);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .settings-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* ── Views ── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── Settings view ── */
+    .settings-body {
+      padding: 18px;
+    }
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .settings-body label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .settings-body input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .settings-body input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .settings-body input::placeholder { color: var(--text-muted); }
+
+    .settings-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .settings-note a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .settings-note a:hover { text-decoration: underline; }
+
+    .save-btn {
+      margin-top: 16px;
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .save-btn:hover { background: var(--accent-hover); }
+
+    .key-error {
+      margin-top: 10px;
+      background: var(--high-bg);
+      border: 1px solid var(--high-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #991b1b;
+      line-height: 1.5;
+    }
+
+    /* ── Main view ── */
+    .main-body { padding: 18px; }
+
+    .no-key-warning {
+      background: var(--medium-bg);
+      border: 1px solid var(--medium-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #92400e;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .no-key-warning strong { font-weight: 600; }
+
+    .analyse-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .analyse-btn:hover { background: var(--accent-hover); }
+    .analyse-btn:active { transform: scale(0.99); }
+    .analyse-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .analyse-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* ── Loading state ── */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .spinner-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error state ── */
+    .error-box {
+      background: var(--high-bg);
+      border: 1px solid var(--high-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.55;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .error-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      line-height: 1.3;
+    }
+
+    /* ── Result ── */
+    .result { animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .risk-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow-sm);
+    }
+    .risk-hero.LOW {
+      background: var(--low-bg);
+      border-color: var(--low-border);
+    }
+    .risk-hero.MEDIUM {
+      background: var(--medium-bg);
+      border-color: var(--medium-border);
+    }
+    .risk-hero.HIGH {
+      background: var(--high-bg);
+      border-color: var(--high-border);
+      animation: highPulse 2s ease infinite;
+    }
+    @keyframes highPulse {
+      0%, 100% { box-shadow: var(--shadow-sm); }
+      50% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15), var(--shadow-md); }
+    }
+
+    .score-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 3px solid;
+      background: var(--surface);
+    }
+    .LOW .score-ring { border-color: var(--low); color: var(--low); }
+    .MEDIUM .score-ring { border-color: var(--medium); color: var(--medium); }
+    .HIGH .score-ring { border-color: var(--high); color: var(--high); }
+
+    .score-value {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .score-max {
+      font-size: 9px;
+      font-weight: 600;
+      opacity: 0.7;
+      margin-top: 1px;
+    }
+
+    .risk-info { flex: 1; min-width: 0; }
+
+    .risk-label {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .LOW .risk-label { color: var(--low); }
+    .MEDIUM .risk-label { color: var(--medium); }
+    .HIGH .risk-label { color: var(--high); }
+
+    .risk-subtitle {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .verdict {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .section-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .signals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .signal-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .signal-item.HIGH {
+      border-left: 4px solid var(--high);
+      background: linear-gradient(90deg, var(--high-bg) 0%, var(--surface) 40%);
+    }
+    .signal-item.MEDIUM {
+      border-left: 4px solid var(--medium);
+      background: linear-gradient(90deg, var(--medium-bg) 0%, var(--surface) 40%);
+    }
+    .signal-item.LOW {
+      border-left: 4px solid var(--low);
+    }
+
+    .signal-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .signal-detail {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .recommendation {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.55;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .recommendation-icon {
+      width: 22px;
+      height: 22px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .no-signals {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0 12px;
+      text-align: center;
+    }
+
+    .footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <img class="logo-icon" src="icons/icon48.png" alt="" />
+      <div class="logo-text-wrap">
+        <span class="logo-text">PhishGuard</span>
+        <span class="logo-tagline">AI email threat detection</span>
+      </div>
+    </div>
+    <button class="settings-btn" id="toggleSettings">API key</button>
+  </div>
+
+  <!-- Settings View -->
+  <div class="view" id="settingsView">
+    <div class="settings-body">
+      <div class="settings-card">
+        <label for="apiKeyInput">Anthropic API key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-..." />
+        <div id="keyError" class="key-error" style="display:none;"></div>
+        <p class="settings-note">
+          Stored locally on your device and only sent to the
+          <a href="https://api.anthropic.com" target="_blank">Anthropic API</a>.
+          Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.
+        </p>
+        <button class="save-btn" id="saveKey">Save key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main View -->
+  <div class="view active" id="mainView">
+    <div class="main-body">
+
+      <div id="noKeyWarning" class="no-key-warning" style="display:none;">
+        No API key set. Click <strong>API key</strong> above to add your Anthropic key.
+      </div>
+
+      <button class="analyse-btn" id="analyseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Analyse this email
+      </button>
+
+      <div id="loadingState" class="loading" style="display:none;">
+        <div class="spinner-wrap">
+          <div class="spinner"></div>
+        </div>
+        <span>Scanning for threats...</span>
+      </div>
+
+      <div id="errorState" class="error-box" style="display:none;">
+        <span class="error-icon">⚠</span>
+        <span id="errorText"></span>
+      </div>
+
+      <div id="resultState" class="result" style="display:none;"></div>
+
+    </div>
+
+    <div class="footer">
+      <span class="footer-label">PhishGuard v1.0</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
