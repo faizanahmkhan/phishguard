@@ -2,6 +2,18 @@
 
 A Chrome extension that detects phishing and social engineering patterns in Gmail in real time, powered by Claude AI.
 
+## Demo
+
+**[Watch the quick walkthrough on Loom](https://www.loom.com/share/ae64a1bbddec4abea680b4e72029f013)**
+
+### Legitimate email — low risk
+
+![PhishGuard analysing a legitimate email — low risk](icons/screenshot-positive.png)
+
+### Phishing email — high risk
+
+![PhishGuard detecting a phishing email — high risk](icons/screenshot-negative.png)
+
 ## How it works
 
 1. Open any email in Gmail
@@ -93,7 +105,9 @@ phishguard/
 └── icons/
     ├── icon16.png
     ├── icon48.png
-    └── icon128.png
+    ├── icon128.png
+    ├── screenshot-positive.png
+    └── screenshot-negative.png
 ```
 
 ## Tech
@@ -110,7 +124,7 @@ phishguard/
 
 ## Roadmap
 
-- [ ] Outlook Web support
-- [ ] Analysis history / log
-- [ ] Bulk scan for inbox triage
-- [ ] Optional: webhook integration for team alerts
+- Outlook Web support
+- Analysis history / log
+- Bulk scan for inbox triage
+- Optional: webhook integration for team alerts
